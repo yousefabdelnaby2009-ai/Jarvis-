@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#030a16;color:#d8f3ff;font:16px/1.5 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:16px;color-scheme:dark}
+#orb{width:220px;height:220px;margin:6vh 0 8px;transition:.6s;cursor:pointer;background:none;border:0;padding:0}
+body.cards #orb{width:90px;height:90px;margin:0}
+#cards{display:flex;gap:14px;width:100%;overflow-x:auto;padding:28px 8px;justify-content:safe center}
+.card{flex:0 0 250px;border:1px solid #1d6f8f;background:#07182b;padding:12px;opacity:.45;transition:.4s}
+.card.on{opacity:1;transform:scale(1.07);border-color:#5ee7ff;box-shadow:0 0 30px #1cc8ff66}
+.card img{width:100%;height:170px;object-fit:cover}
+.card h3{margin:8px 0 4px;color:#5ee7ff;font-size:17px}
+.card p{margin:0;font-size:14px}
+#say{min-height:3em;max-width:700px;text-align:center;font-size:21px;margin:8px}
+form{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:720px}
+input,select,button.b{background:#07182b;color:inherit;border:1px solid #1d6f8f;padding:11px;font:inherit}
+#q{flex:1;min-width:180px}#key{width:100%}
+button.b{cursor:pointer}
+
+body{height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#0a2442,#020812 70%)}
+#orb{width:min(60vw,340px);height:min(60vw,340px);margin:auto 0 0;filter:drop-shadow(0 0 24px #1cc8ff)}
+body.cards #orb{position:fixed;right:18px;bottom:18px;width:96px;height:96px}
+#cards{display:none}
+body.cards #cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;flex:1;min-height:0;overflow:auto;padding:14px;align-content:center;max-width:1400px}
+.card{display:flex;flex-direction:column;padding:0;background:#06182ccc;border-radius:4px;opacity:.6}
+.card h3{order:-1;margin:0;padding:8px 12px;border-bottom:1px solid #1d6f8f;font-size:14px;letter-spacing:.04em;background:#0b2b47}
+.card img{height:clamp(130px,24vh,260px)}
+.card p{padding:10px 12px;color:#a9d8ec}
+.card.on{transform:scale(1.03);z-index:1}
+#say{font-size:20px;font-weight:300;padding:8px 120px;margin:12px 0 auto}
+body.cards #say{margin:8px 0}
+body.live form{display:none}
+@media(max-width:600px){#say{padding:8px}}
+#q,button.b,#key.saved{display:none}
+#f{display:none}
+
+body::before{content:"";position:fixed;inset:0;z-index:-1;background-image:linear-gradient(#1cc8ff14 1px,transparent 1px),linear-gradient(90deg,#1cc8ff14 1px,transparent 1px);background-size:44px 44px}
+#orb{position:relative}
+#orb::before,#orb::after{content:"";position:absolute;inset:-22px;border-radius:50%;border:2px solid transparent;border-top-color:#5ee7ff;border-bottom-color:#5ee7ff66;animation:spin 6s linear infinite;pointer-events:none}
+#orb::after{inset:-40px;border:1px dashed #5ee7ff55;animation:spin 20s linear infinite reverse}
+body.cards #orb::before{inset:-8px}body.cards #orb::after{inset:-15px}
+@keyframes spin{to{transform:rotate(360deg)}}
+body.cards #cards{grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);align-content:stretch;padding:28px}
+.card{position:relative;overflow:hidden;min-height:200px;opacity:.55;border-color:#1cc8ff88;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);animation:boot .7s backwards}
+.card:nth-child(2){animation-delay:.15s}.card:nth-child(3){animation-delay:.3s}.card:nth-child(4){animation-delay:.45s}
+.card:first-child{grid-column:span 2;grid-row:span 2}
+.card img{flex:1;min-height:0;height:auto}
+.card.on{opacity:1;box-shadow:inset 0 0 40px #1cc8ff55;border:2px solid #5ee7ff}
+.card.on::after{content:"";position:absolute;left:0;right:0;height:3px;background:#5ee7ff;box-shadow:0 0 20px #5ee7ff;animation:scan 2.2s linear infinite}
+@keyframes scan{from{top:0}to{top:100%}}
+@keyframes boot{from{transform:scale(.6);filter:brightness(3);opacity:0}}
+@media(max-width:700px){body.cards #cards{grid-template-columns:1fr 1fr}}
+
+body.cards #cards{display:block;position:relative;max-width:1200px}
+body.cards .card{position:absolute;width:44%;height:58%;min-height:0;visibility:hidden;opacity:.75;--c:#5ee7ff;border-color:var(--c);transition:.6s;animation:none}
+body.cards .card.shown{visibility:visible;animation:fly .9s cubic-bezier(.2,1.4,.4,1)}
+.card:nth-child(1){left:3%;top:3%;transform:rotate(-3deg)}
+.card:nth-child(2){right:3%;top:6%;transform:rotate(3deg);--c:#ffb547!important}
+.card:nth-child(3){left:12%;bottom:3%;transform:rotate(2deg);--c:#ff5ea8!important}
+.card:nth-child(4){right:10%;bottom:5%;transform:rotate(-2deg);--c:#8dff6a!important}
+.card h3{color:var(--c)}
+body.cards .card.on{left:22%;right:auto;top:6%;bottom:auto;width:56%;height:86%;z-index:5;opacity:1;transform:none;border-color:var(--c);box-shadow:inset 0 0 50px var(--c)}
+.card.on::after{background:var(--c);box-shadow:0 0 20px var(--c)}
+@keyframes fly{from{transform:scale(.1) rotate(25deg);filter:brightness(4);opacity:0}}
+</style></head><body>
+<button id="orb" aria-label="Talk"><canvas id="c" width="440" height="440" style="width:100%;height:100%"></canvas></button>
+<div id="say">Paste your API key below, then click the orb and talk.</div>
+<div id="cards"></div>
+<form id="f">
+<input id="key" type="password" placeholder="Anthropic API key (sk-ant-…)" aria-label="API key">
+<select id="lang" aria-label="Language"><option value="en-US">English</option><option value="ar-EG">العربية</option></select>
+<input id="q" placeholder="Or type your question" aria-label="Question">
+<button class="b">Ask</button>
+</form>
+<script>
+const $=id=>document.getElementById(id), x=$('c').getContext('2d');
+let state='idle', busy=false;
+const pts=Array.from({length:500},(_, i)=>{const y=1-i/250,r=Math.sqrt(1-y*y),a=i*2.4;return[Math.cos(a)*r,y,Math.sin(a)*r]});
+function draw(t){
+  x.clearRect(0,0,440,440);
+  const speed={idle:1,listen:2,think:6,talk:3}[state];
+  const a=t/4000*speed, amp=state==='talk'||state==='listen'?.12:.03;
+  for(const [px,py,pz] of pts){
+    const X=px*Math.cos(a)-pz*Math.sin(a), Z=px*Math.sin(a)+pz*Math.cos(a);
+    const s=160*(1+amp*Math.sin(t/120+py*9));
+    x.fillStyle=`rgba(94,231,255,${.35+(Z+1)*.32})`;
+    x.fillRect(220+X*s,220+py*s,4,4);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+try{$('key').value=localStorage.getItem('k')||''}catch(e){}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('orb').onclick=()=>{
+  if(busy)return;
+  speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' '));
+  if(!SR){$('say').textContent='Voice input is not available in this browser. You can type instead.';return}
+  const r=new SR(); r.lang=$('lang').value;
+  r.onresult=e=>ask(e.results[0][0].transcript);
+  r.onerror=e=>$('say').textContent='Microphone problem: '+e.error+'. Allow the mic or type instead.';
+  r.onend=()=>{if(state==='listen')state='idle'};
+  state='listen'; $('say').textContent='Listening…'; r.start();
+};
+$('f').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();if(q&&!busy){speechSynthesis.speak(new SpeechSynthesisUtterance(' '));$('q').value='';ask(q)}};
+
+async function claude(messages){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{
+    'content-type':'application/json','x-api-key':$('key').value.trim(),
+    'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-sonnet-5-6',max_tokens:4000,
+    system:`You are Jarvis, a voice assistant. Call the user "sir" once in a while. Reply ONLY with JSON: {"intro":"one short spoken sentence","cards":[{"title":"","text":"under 25 words","say":"1-2 spoken sentences","image":"English Wikipedia search term"}]}. Use 3 to 5 cards. Write intro, title, text and say in the user's language (${$('lang').value}).`,
+    tools:[{type:'web_search_20250305',name:'web_search',max_uses:3}],messages})});
+  const d=await res.json();
+  if(!res.ok)throw new Error(d.error?.message||res.status);
+  return d;
+}
+async function picture(term){
+  try{
+    const d=await (await fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=1&prop=pageimages&pithumbsize=500&pilicense=any&format=json&origin=*&gsrsearch='+encodeURIComponent(term))).json();
+    return Object.values(d.query.pages)[0].thumbnail.source;
+  }catch(e){return null}
+}
+function speak(text){
+  return new Promise(done=>{
+    const u=new SpeechSynthesisUtterance(text); u.lang=$('lang').value;
+    if(stopped)return done();
+    const vs=speechSynthesis.getVoices();
+    const v=vs.find(v=>/daniel|arthur/i.test(v.name)&&v.lang.startsWith('en'))||vs.find(v=>v.lang==='en-GB');
+    if(v){u.voice=v;u.lang=v.lang} u.pitch=.85; u.rate=1.05;
+    let sr=null;
+    try{sr=new SR();sr.lang='en-US';sr.continuous=true;sr.interimResults=true;
+      sr.onresult=e=>{const h=[...e.results].map(r=>r[0].transcript).join(' ').toLowerCase();
+        const m=h.match(/\b(off|stop)\b/);
+        if(m&&!new RegExp('\\b'+m[1]+'\\b','i').test(text)){stopped=true;speechSynthesis.cancel()}};
+      sr.start()}catch(e){}
+    u.onend=u.onerror=()=>{if(sr)sr.abort();done()}; state='talk'; $('say').textContent=text; speechSynthesis.speak(u);
+  });
+}
+async function ask(q){
+  busy=true; stopped=false; state='think'; $('say').textContent='One moment, sir…';
+  $('cards').innerHTML=''; document.body.classList.remove('cards');
+  try{
+    const term=q.replace(/^.*?\b(know about|tell me about|information about|show me|search for)\s+/i,'').replace(/^\W*(hey )?(jarvis\W*)?(who|what|where|tell me)( is| are| was)?( about)?( the| a| an)? /i,'').replace(/[?.!]+$/,'');
+    const w=await (await fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts&exintro=1&explaintext=1&exlimit=4&format=json&origin=*&gsrsearch='+encodeURIComponent(term))).json();
+    if(!w.query)throw new Error('I found nothing about '+term);
+    const cards=Object.values(w.query.pages).sort((m,n)=>m.index-n.index).map(p=>{
+      const parts=(p.extract||p.title).split(/(?<=[.!?])\s+/);
+      return{title:p.title,text:parts[0].slice(0,160),say:parts.slice(0,2).join(' ').slice(0,300),image:p.title};
+    });
+    const data={intro:'Here is what I found, sir.',cards};
+    const imgs=await Promise.all(data.cards.map(c=>picture(c.image)));
+    document.body.classList.add('cards');
+    const els=data.cards.map((c,i)=>{
+      const el=document.createElement('div'); el.className='card'; el.dir='auto';
+      if(imgs[i]){const im=new Image();im.src=imgs[i];im.alt=c.title;el.append(im)}
+      const h=document.createElement('h3'),p=document.createElement('p');
+      h.textContent=c.title;p.textContent=c.text;el.append(h,p);$('cards').append(el);return el;
+    });
+    await speak(data.intro);
+    for(let i=0;i<els.length;i++){
+      els[i].classList.add('on','shown');
+      els[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+      await speak(data.cards[i].say);
+      els[i].classList.remove('on');
+    }
+    els.forEach(e=>e.classList.add('shown'));
+  }catch(e){$('say').textContent='Something went wrong: '+e.message}
+  state='idle'; busy=false;
+}
+
+$('lang').value='en-US';$('lang').hidden=true;
+$('say').textContent='Tap the orb once to start.';
+let ac, standby=false;
+const wait='Say “Jarvis” or clap twice';
+function fail(e){standby=false;document.body.classList.remove('live');state='idle';$('say').textContent='Microphone problem: '+(e.message||e.error||e)+'. Tap the orb again.'}
+async function listenClap(){
+  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  await ac.resume();
+  const an=ac.createAnalyser();an.fftSize=1024;
+  const src=ac.createMediaStreamSource(st);src.connect(an);
+  const buf=new Float32Array(1024);let last=0,quiet=true,done=false,wr=null,timer;
+  const wake=()=>{
+    if(done)return;done=true;clearInterval(timer);src.disconnect();st.getTracks().forEach(t=>t.stop());
+    if(wr)wr.abort();setTimeout(hear,400);
+  };
+  try{
+    wr=new SR();wr.lang=$('lang').value;wr.continuous=true;wr.interimResults=true;
+    wr.onresult=e=>{if(/jarvis|جار[ڤف]ي?[سز]/i.test([...e.results].map(r=>r[0].transcript).join(' ')))wake()};
+    wr.onend=()=>{if(!done)setTimeout(()=>{if(!done)try{wr.start()}catch(e){}},500)};
+    wr.start();
+  }catch(e){}
+  timer=setInterval(()=>{
+    an.getFloatTimeDomainData(buf);
+    const peak=buf.reduce((m,v)=>Math.max(m,Math.abs(v)),0);
+    if(peak>.4&&quiet){
+      quiet=false;const now=Date.now();
+      if(now-last>150&&now-last<900){wake()}
+      else last=now;
+    }else if(peak<.12)quiet=true;
+  },20);
+}
+function hear(){
+  const r=new SR();r.lang=$('lang').value;let q='',err=null;
+  r.onresult=e=>q=e.results[0][0].transcript;
+  r.onerror=e=>{if(e.error!=='no-speech')err=e};
+  r.onend=async()=>{
+    if(err)return fail(err);
+    if(q)await ask(q);
+    state='idle';$('say').textContent+=' — '+wait;
+    listenClap().catch(fail);
+  };
+  state='listen';$('say').textContent='Yes, sir?';
+  try{r.start()}catch(e){fail(e)}
+}
+$('orb').onclick=async()=>{
+  if(standby||busy)return;
+  if(!SR){$('say').textContent='This browser does not support voice commands.';return}
+  try{
+    standby=true;ac=new (window.AudioContext||window.webkitAudioContext)();
+    speechSynthesis.speak(new SpeechSynthesisUtterance(' '));
+    navigator.wakeLock?.request('screen').catch(()=>{});
+    await listenClap();document.body.classList.add('live');$('say').textContent=wait;
+  }catch(e){fail(e)}
+};
+
+const k=$('key');if(k.value.length>20)k.classList.add('saved');
+k.onchange=()=>{if(k.value.trim().length>20){try{localStorage.setItem('k',k.value.trim())}catch(e){}k.classList.add('saved')}else $('say').textContent='That API key looks too short. Paste the whole key.'};
+
+let stopped=false;
+document.addEventListener('click',()=>{if(state==='talk'){stopped=true;speechSynthesis.cancel()}},true);
+speechSynthesis.getVoices();
+</script></body></html>
